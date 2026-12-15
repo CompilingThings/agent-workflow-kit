@@ -5,10 +5,10 @@ One lead agent (we call it **Boss**) runs your project for you. It plans work, s
 Plug-and-play is the aim: copy the files, fill in four lines, and start. `TRIAL.md` is the check. Open Claude Code in a fresh clone of this repo and ask it to follow `TRIAL.md`, to watch the whole loop work on your machine before you install the kit in your own project.
 
 Needs: Claude Code, git, Python 3. Optional: the Codex CLI (`codex`), used as the second, independent reviewer.
-Tested with: Windows 11 Pro, Claude Code 2.1, Codex CLI 0.159 (trial runs, October 2026). The trial results are not published here; run `TRIAL.md` to get your own. Not tested: macOS and Linux.
+Tested with: Windows 11 Pro, Claude Code 2.1, Codex CLI 0.159 (trial runs, October 2026). Linux, Claude Code 2.1, Codex CLI 0.177 (one full `TRIAL.md` run in non-interactive Claude Code sessions, December 2026; the fixer path was not reached). The Codex test-probe command in `.claude/commands/review.md` now has two forms: the Git Bash / Bash form adds `< /dev/null` and was run on Linux only; the PowerShell form is unchanged from the Windows trial. The trial results are not published here; run `TRIAL.md` to get your own. Not tested: macOS.
 
 ## Install
-Four steps, in this order:
+Five steps, in this order:
 1. **Copy the kit files into your repo root:** `CLAUDE.md`, `.claude/` and `ops/`, next to your code. Leave out the sample (`textstats/`, `tests/`, `samples/`, `pyproject.toml`, `TRIAL.md`). Keep the MIT licence notice with the copied files, for example by copying `LICENSE` as `LICENSE-agent-workflow-kit`. If you already have a `CLAUDE.md` or `.claude/settings.json`, merge by hand.
 2. **Fill in the two places that describe your project.**
    - **`CLAUDE.md` § Project.** It ships filled in for the sample project (`textstats/`). Replace the four lines with yours, starting from this template:
@@ -23,7 +23,15 @@ Four steps, in this order:
 
    Merge the `.gitignore` lines into yours.
 3. **(Optional) Install the Codex CLI** and log in. If `codex` is on your PATH, it becomes reviewer A. Without it, or when it cannot run your tests in its sandbox (checked before every code review), a second Claude reviewer in fresh context takes its place.
-4. **Open Claude Code in your repo root** (the folder that holds `CLAUDE.md`) **and type `/startup`.** Opened in any other folder, Claude Code loads neither the project settings nor the safety hook, and usually doesn't know `/startup` either. If `/startup` is not recognised, you are in the wrong folder.
+4. **On Linux, give the test command a pytest.** Skip this step if `python3 -m pytest --version` already prints a version. Otherwise, in a terminal at your repo root, create a virtual environment next to the repo (outside it, so git does not see it), install pytest into it, and activate it:
+   ```
+   python3 -m venv ../kit-venv
+   ../kit-venv/bin/python -m pip install pytest
+   source ../kit-venv/bin/activate
+   python3 -m pytest --version
+   ```
+   The last line must print a version. Start Claude Code from this same shell in step 5, so the session's `python3` has pytest; a new terminal needs the `source` line again first. On Debian and Ubuntu, `python3 -m venv` needs the `python3-venv` package.
+5. **Open Claude Code in your repo root** (the folder that holds `CLAUDE.md`) **and type `/startup`.** Opened in any other folder, Claude Code loads neither the project settings nor the safety hook, and usually doesn't know `/startup` either. If `/startup` is not recognised, you are in the wrong folder.
 
 **How you know the install worked:** `/startup` reports `HOOK: live` (it sends one harmless command the hook must refuse, and warns you if the command ran), shows your own test command passing, and names no unfilled § Project field. It names any field still holding a `<…>` placeholder, or still describing the sample when `textstats/` is absent, and no work starts until those are filled.
 
@@ -35,6 +43,11 @@ The sample has one bug planted on purpose, so a trial can check how the review h
   - **The hook line** in `.claude/settings.json` calls `python3`. If `python3 --version` does not print a version, change `python3` in that line to `python` (or `py`). `/startup`'s live hook check tells you if the hook is not running.
 - **Codex on Windows:** Codex runs the tests inside its own sandbox, which may not see the Python and pytest your shell sees. Before the first round of every code review, `/review` checks this by having Codex run the test command once. If Codex can't run it, a second Claude reviewer takes its place for that review, and the review record says why. Nothing to do yourself.
 - **Shell:** on some Windows hosts the Git Bash shell hangs on every command, even `echo hi`. If that happens, PowerShell is the safer shell. Every command works in both: its commands are plain `git`, or give the Git Bash and PowerShell forms side by side, and file appends use Claude Code's Edit tool, never `>>`.
+
+## Linux notes
+- **Shell:** where a command file says Git Bash, use your normal Bash shell. The PowerShell forms are for Windows only.
+- **pytest:** on many distributions the system Python refuses `python3 -m pip install pytest` with `externally-managed-environment`. Use the virtual environment from Install step 4, or the distribution's pytest package.
+- **`py`:** the `py` launcher is Windows-only. On Linux the test command runs as written, `python3 -m pytest -q`, once Install step 4 is done.
 
 ## What each piece does
 | Piece | Job |

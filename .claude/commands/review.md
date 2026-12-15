@@ -57,7 +57,8 @@ The prompt hash must equal round 1's (rule 2): the Grep tool on `^prompt:` over 
   1. **Installed?** `codex --version` does not answer ⇒ reviewer A is the `reviewer` agent.
   2. **Code gate only: can Codex run the tests?** In round 1, after the freeze and before reviewer A starts, run the test command once through Codex in the frozen folder, with the sandbox the review uses:
      ```
-     codex exec -C "<REVIEW_DIR>" -s workspace-write -c project_doc_max_bytes=0 -o reviews/<GATE>_codex_probe.md "Run this exact command in the current folder: <TEST COMMAND>. Reply with its exit code on the first line, as EXIT: <n>, then the last 10 lines of its output. Change no file. If the command cannot start, say why; do not run anything in its place."
+     Git Bash / Bash: codex exec -C "<REVIEW_DIR>" -s workspace-write -c project_doc_max_bytes=0 -o reviews/<GATE>_codex_probe.md "Run this exact command in the current folder: <TEST COMMAND>. Reply with its exit code on the first line, as EXIT: <n>, then the last 10 lines of its output. Change no file. If the command cannot start, say why; do not run anything in its place." < /dev/null
+     PowerShell: codex exec -C "<REVIEW_DIR>" -s workspace-write -c project_doc_max_bytes=0 -o reviews/<GATE>_codex_probe.md "Run this exact command in the current folder: <TEST COMMAND>. Reply with its exit code on the first line, as EXIT: <n>, then the last 10 lines of its output. Change no file. If the command cannot start, say why; do not run anything in its place."
      ```
      Read `reviews/<GATE>_codex_probe.md`. It must start with `EXIT: 0` and show the test runner's own summary line (for pytest, `<n> passed`). Any of the following ⇒ Codex can't run the tests on this host, and reviewer A is the `reviewer` agent for this gate. Put the probe's first line on the `A by:` line.
      - the probe file is missing;

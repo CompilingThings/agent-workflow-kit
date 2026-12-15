@@ -14,11 +14,11 @@ Run every step, in order, before any other work. Read-only: this command writes 
 
    For each unfilled field, name it under ⚠ in the report, with how to fill it: "edit `CLAUDE.md` § Project, replace the value with yours (template: `README.md` § Install)". Any unfilled field ⇒ no work starts (step 10).
 
-   **Test command form.** With § Project filled, run its test command once as written. The interpreter name differs between hosts: on Windows, `python3` is often missing. If the command cannot start (the shell says "not recognized" or "not found", or it says `No module named pytest`), try the same command with only the interpreter swapped, in this order: `py`, then `python`. The first form that starts is this host's form. It "starts" when it exits 0, or exits with test failures it reports itself.
+   **Test command form.** With § Project filled, run its test command once as written. The interpreter name differs between hosts: on Windows, `python3` is often missing. On Linux, `py` normally does not exist: the command runs as written once pytest is installed (README § Install, step 4). If the command cannot start (the shell says "not recognized" or "not found", or it says `No module named pytest`), try the same command with only the interpreter swapped, in this order: `py`, then `python`. The first form that starts is this host's form. It "starts" when it exits 0, or exits with test failures it reports itself.
    - Report it on the `TESTS:` line, with the runner's summary line.
    - Use that exact form for every TEST COMMAND you hand an agent this session, and in every review prompt.
    - Tests that run but fail ⇒ ⚠ "the main branch is red".
-   - No form starts ⇒ ⚠ "no working test command on this host", with the fix, and no work starts (step 10). The fix: every form said `No module named pytest` ⇒ "install it: `<interpreter> -m pip install pytest`"; otherwise "install Python 3".
+   - No form starts ⇒ ⚠ "no working test command on this host", with the fix, and no work starts (step 10). The fix: every form said `No module named pytest` ⇒ "install it: `<interpreter> -m pip install pytest`" (on Linux: README § Install, step 4); otherwise "install Python 3".
 3. **Board.** Read `ops/board.md` in full. Its `## Next` block is the next task; `## Mid-flight` is work left half-done; `## Needs the owner` is open questions.
 4. **Journal tail.** Read the last 30 lines of `ops/journal.md` with the Read tool. A RULING or CORRECTION newer than the board's `Last updated:` line outranks the board.
 5. **Git.** Measure, never assume:
